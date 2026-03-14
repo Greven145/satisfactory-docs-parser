@@ -36,7 +36,7 @@ const PARSERS: { [key: string]: TokenParser } = {
   [TOKENS.KEY]: { regex: /^[a-zA-Z0-9:\\/.'"_-]+=/, getValue: (text) => text.substring(0, text.length - 1) },
   [TOKENS.FLOAT]: { regex: /^[0-9]+\.[0-9]+/, getValue: (text) => parseFloat(text) },
   [TOKENS.INTEGER]: { regex: /^[0-9]+/, getValue: (text) => parseInt(text, 10) },
-  [TOKENS.STRING]: { regex: /^[a-zA-Z0-9:\\/.'"_-]+/, getValue: (text) => text },
+  [TOKENS.STRING]: { regex: /^[a-zA-Z0-9:\\/.'"_-]+/, getValue: (text) => text.replace(/^"|"$/g, '') },
 };
 
 export function parseCollection<T = any>(text: string): T {
