@@ -151,7 +151,7 @@ export function getShortClassname(fullName: string) {
   return 'UNDEFINED';
 }
 
-const blueprintClassRegex = /^BlueprintGeneratedClass'"(.+)"'$/;
+const blueprintClassRegex = /BlueprintGeneratedClass'["]?(.+?)["]?'$/;
 export function parseBlueprintClassname(classStr: string) {
   const match = blueprintClassRegex.exec(classStr);
   if (match && match[1]) {
