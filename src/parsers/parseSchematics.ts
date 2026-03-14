@@ -36,11 +36,17 @@ export interface SchematicUnlocks {
   equipmentHandSlots?: number,
   efficiencyPanel?: boolean,
   overclockPanel?: boolean,
+  productionBoost?: boolean,
   map?: boolean,
   giveItems?: ItemQuantity[],
   emotes?: string[],
   customizer?: boolean,
+  blueprints?: boolean,
   tape?: boolean,
+  checkmark?: boolean,
+  centralStorageItemLimit?: number,
+  centralStorageUploadSlots?: number,
+  centralStorageUploadSpeed?: number,
 }
 
 interface SchematicDependencies {
@@ -170,6 +176,35 @@ function parseUnlocks(data: UnlockData[], deps: SchematicDependencies): Schemati
       }
       case 'FGUnlockTape': {
         unlocks.tape = true;
+        break;
+      }
+      case 'BP_UnlockBlueprints_C': {
+        unlocks.blueprints = true;
+        break;
+      }
+      case 'BP_UnlockCheckmark_C': {
+        unlocks.checkmark = true;
+        break;
+      }
+      case 'BP_UnlockCustomizer_C':
+      case 'FGUnlockCustomization': {
+        unlocks.customizer = true;
+        break;
+      }
+      case 'BP_UnlockBuildProductionBoost_C': {
+        unlocks.productionBoost = true;
+        break;
+      }
+      case 'BP_UnlockCentralStorageItemLimit_C': {
+        unlocks.centralStorageItemLimit = parseInt(unlockData.mItemStackLimitIncrease, 10);
+        break;
+      }
+      case 'BP_UnlockCentralStorageUploadSlots_C': {
+        unlocks.centralStorageUploadSlots = parseInt(unlockData.mNumSlotsToUnlock, 10);
+        break;
+      }
+      case 'BP_UnlockCentralStorageUploadSpeed_C': {
+        unlocks.centralStorageUploadSpeed = parseFloat(unlockData.mUploadSpeedPercentageDecrease);
         break;
       }
       default: {
