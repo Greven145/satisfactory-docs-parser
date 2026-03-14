@@ -22,7 +22,9 @@ function parseDocs(input: Buffer | string) {
 }
 
 function parseDocsString(input: string) {
-  const docs = (JSON.parse(input) as DocsTopLevelClass[]);
+  // Strip BOM character if present (UTF-16LE BOM decodes to U+FEFF)
+  const cleanInput = input.charCodeAt(0) === 0xFEFF ? input.slice(1) : input;
+  const docs = (JSON.parse(cleanInput) as DocsTopLevelClass[]);
 
   if (!Array.isArray(docs)) {
     throw new Error('Invalid Docs.json file -- not an array');
