@@ -135,8 +135,9 @@ function getMainRecipes(categorizedDataClasses: CategorizedDataClasses, { items,
       console.warn(`WARNING: Recipe [${entry.ClassName}] can be produced in multiple machines, which is not supported! Machines: [${machines.join(', ')}]`);
     }
 
-    const ingredients = parseCollection<any[]>(entry.mIngredients)
-      .map((data) => parseItemQuantity(data, items));
+    const ingredients = entry.mIngredients
+      ? parseCollection<any[]>(entry.mIngredients).map((data) => parseItemQuantity(data, items))
+      : [];
 
 
     if (isBuildRecipe) {
