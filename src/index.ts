@@ -7,24 +7,31 @@ const nativeClassRegex = /FactoryGame\.(.+)'$/;
 
 function parseDocs(input: Buffer | string) {
   if (Buffer.isBuffer(input)) {
+    // Try utf-16le first, then fall back to utf-8
+    let text: string;
     try {
-      // Try utf-16
       const decoder = new util.TextDecoder('utf-16le');
-      return parseDocsString(decoder.decode(input));
+      text = decoder.decode(input);
+      // Strip BOM if present
+      if (text.charCodeAt(0) === 0xFEFF) {
+        text = text.slice(1);
+      }
+      JSON.parse(text); // validate it's valid JSON before committing to this encoding
     } catch {
-      // if not try utf-8
       const decoder = new util.TextDecoder('utf-8');
-      return parseDocsString(decoder.decode(input));
+      text = decoder.decode(input);
+      if (text.charCodeAt(0) === 0xFEFF) {
+        text = text.slice(1);
+      }
     }
+    return parseDocsString(text);
   } else {
     return parseDocsString(input);
   }
 }
 
 function parseDocsString(input: string) {
-  // Strip BOM character if present (UTF-16LE BOM decodes to U+FEFF)
-  const cleanInput = input.charCodeAt(0) === 0xFEFF ? input.slice(1) : input;
-  const docs = (JSON.parse(cleanInput) as DocsTopLevelClass[]);
+  const docs = (JSON.parse(input) as DocsTopLevelClass[]);
 
   if (!Array.isArray(docs)) {
     throw new Error('Invalid Docs.json file -- not an array');
