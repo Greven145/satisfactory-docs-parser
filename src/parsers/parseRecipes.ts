@@ -18,7 +18,7 @@ export interface ProductionRecipeInfo {
   machineCraftable: boolean,
   ingredients: ItemQuantity[],
   products: ItemQuantity[],
-  producedIn: string,
+  producedIn: string[],
   event: EventType,
 }
 
@@ -135,8 +135,9 @@ function getMainRecipes(categorizedDataClasses: CategorizedDataClasses, { items,
       console.warn(`WARNING: Recipe [${entry.ClassName}] can be produced in multiple machines, which is not supported! Machines: [${machines.join(', ')}]`);
     }
 
-    const ingredients = parseCollection<any[]>(entry.mIngredients)
-      .map((data) => parseItemQuantity(data, items));
+    const ingredients = entry.mIngredients
+      ? parseCollection<any[]>(entry.mIngredients).map((data) => parseItemQuantity(data, items))
+      : [];
 
 
     if (isBuildRecipe) {
@@ -164,7 +165,7 @@ function getMainRecipes(categorizedDataClasses: CategorizedDataClasses, { items,
         machineCraftable,
         ingredients,
         products,
-        producedIn: machines.length ? machines[0] : '',
+        producedIn: machines,
         event: ficsmasRecipes.includes(entry.ClassName) ? 'FICSMAS' : 'NONE',
       };
     }
@@ -213,9 +214,13 @@ function validateProductionRecipes(productionRecipes: ParsedClassInfoMap<Product
       console.warn(`WARNING: Recipe [${name}] cannot be produced anywhere!`);
     }
 
-    if (data.producedIn && !buildables[data.producedIn]) {
-      // eslint-disable-next-line no-console
-      console.warn(`WARNING: Recipe [${name}] is produced in missing building [${data.producedIn}]`);
+    if (data.producedIn.length > 0) {
+      data.producedIn.forEach((machine) => {
+        if (!buildables[machine]) {
+          // eslint-disable-next-line no-console
+          console.warn(`WARNING: Recipe [${name}] is produced in missing building [${machine}]`);
+        }
+      });
     }
 
     if (!data.slug) {
